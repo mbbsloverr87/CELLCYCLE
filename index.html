@@ -1,0 +1,190 @@
+
+# ==========================================================
+# CELL CYCLE - 7 MINUTES COMPLETE VIDEO GENERATOR
+# SINGLE FILE | PYTHON | FFMPEG | HINDI VOICEOVER
+# ==========================================================
+
+import os
+import subprocess
+from PIL import Image, ImageDraw, ImageFont
+from gtts import gTTS
+
+WIDTH, HEIGHT = 1920, 1080
+FPS = 24
+OUT = "output"
+
+os.makedirs(OUT, exist_ok=True)
+
+SCENES = [
+    ("CELL CYCLE", "The Life Cycle of a Cell", 40,
+     "आज हम सेल साइकिल यानी कोशिका चक्र को विस्तार से समझेंगे। यह वह प्रक्रिया है जिसमें कोशिका वृद्धि करती है, डीएनए की प्रतिकृति बनाती है और अंत में दो नई कोशिकाओं में विभाजित होती है।"),
+
+    ("WHAT IS CELL CYCLE?", "Growth - Replication - Division", 50,
+     "सेल साइकिल कोशिका के जीवन की एक व्यवस्थित प्रक्रिया है। इसमें कोशिका का विकास, डीएनए की प्रतिकृति और कोशिका विभाजन शामिल होते हैं। इसके दो मुख्य भाग हैं इंटरफेज और एम फेज।"),
+
+    ("INTERPHASE", "G1 Phase | S Phase | G2 Phase", 60,
+     "इंटरफेज सेल साइकिल का सबसे लंबा भाग होता है। इसके तीन चरण हैं जी वन, एस और जी टू। जी वन में कोशिका वृद्धि करती है। एस फेज में डीएनए की प्रतिकृति होती है। जी टू में कोशिका विभाजन की तैयारी करती है।"),
+
+    ("G0 PHASE", "Quiescent Stage", 40,
+     "जी जीरो फेज को क्विसेंट स्टेज कहा जाता है। इस अवस्था में कोशिका सक्रिय रूप से विभाजित नहीं होती, बल्कि अपना विशेष कार्य करती है। कुछ कोशिकाएं दोबारा सेल साइकिल में प्रवेश कर सकती हैं।"),
+
+    ("PROPHASE", "Chromosome Condensation", 50,
+     "प्रोफेज माइटोसिस का पहला चरण है। इसमें क्रोमैटिन संघनित होकर स्पष्ट क्रोमोसोम बनाता है। न्यूक्लियर एनवेलप टूटना शुरू होता है और स्पिंडल फाइबर बनने लगते हैं।"),
+
+    ("METAPHASE", "Equatorial Plate", 40,
+     "मेटाफेज में सभी क्रोमोसोम कोशिका के मध्य यानी इक्वेटोरियल प्लेट पर व्यवस्थित हो जाते हैं। स्पिंडल फाइबर क्रोमोसोम के काइनेटोकोर से जुड़ते हैं।"),
+
+    ("ANAPHASE", "Sister Chromatids Separation", 40,
+     "एनाफेज में सिस्टर क्रोमैटिड्स एक दूसरे से अलग हो जाते हैं और स्पिंडल फाइबर की सहायता से कोशिका के विपरीत ध्रुवों की ओर बढ़ते हैं।"),
+
+    ("TELOPHASE", "Nuclear Envelope Reformation", 40,
+     "टेलोफेज माइटोसिस का अंतिम चरण है। इसमें दोनों ध्रुवों पर क्रोमोसोम पहुंच जाते हैं। उनके चारों ओर नई न्यूक्लियर मेम्ब्रेन बनती है और क्रोमोसोम फिर से फैलने लगते हैं।"),
+
+    ("CYTOKINESIS", "Two Daughter Cells", 35,
+     "साइटोकाइनेसिस में कोशिका का साइटोप्लाज्म विभाजित होता है। एनिमल सेल में क्लीवेज फर्रो बनता है और अंत में दो लगभग समान आनुवंशिक पदार्थ वाली डॉटर सेल्स बनती हैं।"),
+
+    ("CELL CYCLE REVISION", "G1 → S → G2 → M", 25,
+     "आज हमने सेल साइकिल के सभी महत्वपूर्ण चरण समझे। याद रखें, इंटरफेज में जी वन, एस और जी टू आते हैं, जबकि एम फेज में माइटोसिस और साइटोकाइनेसिस शामिल होते हैं। धन्यवाद!")
+]
+
+def font(size):
+    paths = [
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf",
+        "/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf",
+        "C:/Windows/Fonts/arial.ttf"
+    ]
+    for p in paths:
+        if os.path.exists(p):
+            return ImageFont.truetype(p, size)
+    return ImageFont.load_default()
+
+def make_image(title, subtitle, index):
+    img = Image.new("RGB", (WIDTH, HEIGHT), (5, 12, 30))
+    d = ImageDraw.Draw(img)
+
+    # Background grid
+    for x in range(0, WIDTH, 80):
+        d.line((x, 0, x, HEIGHT), fill=(17, 32, 55), width=2)
+
+    for y in range(0, HEIGHT, 80):
+        d.line((0, y, WIDTH, y), fill=(17, 32, 55), width=2)
+
+    # Header
+    d.text((960, 100), title, font=font(85),
+           fill=(70, 220, 255), anchor="mm")
+
+    d.text((960, 205), subtitle, font=font(42),
+           fill="white", anchor="mm")
+
+    # Cell body
+    cx, cy = 960, 600
+
+    d.ellipse((cx-300, cy-260, cx+300, cy+260),
+              fill=(15, 66, 105),
+              outline=(60, 210, 255), width=12)
+
+    # Cytoplasm detail
+    for x, y in [(750,500),(1120,480),(820,700),(1080,720)]:
+        d.ellipse((x-30,y-20,x+30,y+20),
+                  fill=(230,150,60))
+
+    # Nucleus
+    d.ellipse((cx-135,cy-135,cx+135,cy+135),
+              fill=(70,35,125),
+              outline=(210,140,255), width=9)
+
+    # Chromosomes
+    for j in range(5):
+        x = cx - 75 + j*35
+        d.line((x,cy-65,x+20,cy+65),
+               fill=(255,215,80),width=13)
+        d.line((x+20,cy-65,x,cy+65),
+               fill=(255,215,80),width=13)
+
+    # Footer
+    d.rounded_rectangle((250, 920, 1670, 1010),
+                        radius=25,
+                        fill=(15, 45, 75),
+                        outline=(70, 220, 255), width=3)
+
+    d.text((960, 965),
+           "BIOLOGY EDUCATION | CELL CYCLE",
+           font=font(32), fill="white", anchor="mm")
+
+    path = f"{OUT}/scene_{index}.png"
+    img.save(path)
+    return path
+
+def make_voice(text, index):
+    path = f"{OUT}/voice_{index}.mp3"
+    gTTS(text=text, lang="hi").save(path)
+    return path
+
+def make_video(image, audio, duration, index):
+    output = f"{OUT}/clip_{index}.mp4"
+
+    command = [
+        "ffmpeg", "-y",
+        "-loop", "1",
+        "-i", image,
+        "-i", audio,
+        "-vf",
+        f"scale=1920:1080,zoompan="
+        f"z='min(zoom+0.00015,1.08)':"
+        f"d={duration*FPS}:"
+        f"x='iw/2-(iw/zoom/2)':"
+        f"y='ih/2-(ih/zoom/2)':"
+        f"s=1920x1080:fps={FPS},"
+        f"format=yuv420p",
+        "-t", str(duration),
+        "-c:v", "libx264",
+        "-preset", "ultrafast",
+        "-crf", "23",
+        "-c:a", "aac",
+        "-shortest",
+        output
+    ]
+
+    subprocess.run(command, check=True)
+    return output
+
+def main():
+    videos = []
+
+    for i, (title, subtitle, duration, narration) in enumerate(SCENES, 1):
+        print(f"Generating Scene {i}/10: {title}")
+
+        image = make_image(title, subtitle, i)
+        audio = make_voice(narration, i)
+
+        video = make_video(image, audio, duration, i)
+        videos.append(video)
+
+    # Join video clips
+    concat_path = f"{OUT}/concat.txt"
+
+    with open(concat_path, "w") as f:
+        for video in videos:
+            f.write(f"file '{os.path.abspath(video)}'\n")
+
+    subprocess.run([
+        "ffmpeg", "-y",
+        "-f", "concat",
+        "-safe", "0",
+        "-i", concat_path,
+        "-c:v", "libx264",
+        "-preset", "fast",
+        "-crf", "22",
+        "-c:a", "aac",
+        "-movflags", "+faststart",
+        "CELL_CYCLE_FINAL.mp4"
+    ], check=True)
+
+    print("\nSUCCESS!")
+    print("Your video: CELL_CYCLE_FINAL.mp4")
+    print("Target duration: 7 Minutes")
+    print("Resolution: 1920x1080")
+    print("FPS: 24")
+
+if __name__ == "__main__":
+    main()
